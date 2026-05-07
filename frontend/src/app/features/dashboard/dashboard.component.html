@@ -1,0 +1,183 @@
+<!-- PAGE HEADER -->
+<div class="dash-page-header">
+  <div>
+    <h1 class="dash-title">Dashboard</h1>
+    <p class="dash-subtitle">Resumen general del negocio y estadísticas en tiempo real.</p>
+  </div>
+</div>
+
+<!-- STATS CARDS -->
+@if (loading) {
+  <div class="stats-grid">
+    @for (i of [1,2,3,4]; track i) {
+      <div class="skeleton" style="height: 110px; border-radius: 16px;"></div>
+    }
+  </div>
+} @else if (stats) {
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-icon-wrap" style="background: rgba(37, 99, 235, 0.1); color: #2563eb;">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+      </div>
+      <div class="stat-content">
+        <span class="stat-label">Ventas Hoy</span>
+        <strong class="stat-value">{{ stats.todaySales?.totalInvoices || 0 }}</strong>
+      </div>
+    </div>
+    
+    <div class="stat-card">
+      <div class="stat-icon-wrap" style="background: rgba(16, 185, 129, 0.1); color: #10b981;">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+      </div>
+      <div class="stat-content">
+        <span class="stat-label">Ingresos Hoy</span>
+        <strong class="stat-value">{{ formatCurrency(stats.todaySales?.totalAmount) }}</strong>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon-wrap" style="background: rgba(99, 102, 241, 0.1); color: #6366f1;">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
+      </div>
+      <div class="stat-content">
+        <span class="stat-label">Productos Activos</span>
+        <strong class="stat-value">{{ stats.inventory?.totalProducts || 0 }}</strong>
+      </div>
+    </div>
+
+    <div class="stat-card" [class.alert]="(stats.inventory?.lowStockCount || 0) > 0">
+      <div class="stat-icon-wrap" [style.background]="(stats.inventory?.lowStockCount || 0) > 0 ? 'rgba(245, 158, 11, 0.1)' : 'rgba(107, 114, 128, 0.1)'" [style.color]="(stats.inventory?.lowStockCount || 0) > 0 ? '#f59e0b' : '#6b7280'">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+      </div>
+      <div class="stat-content">
+        <span class="stat-label">Alertas de Stock</span>
+        <strong class="stat-value">{{ stats.inventory?.lowStockCount || 0 }}</strong>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN DASHBOARD CONTENT -->
+  <div class="dash-content-grid">
+    
+    <!-- LEFT COLUMN -->
+    <div class="dash-col-left">
+      <!-- Chart Card -->
+      <div class="dash-card">
+        <div class="dash-card-header">
+          <h2 class="dash-card-title">Evolución de Ventas</h2>
+          <span class="dash-card-subtitle">Últimos 7 días</span>
+        </div>
+        <div class="dash-card-body" style="height: 300px;">
+          <canvas baseChart 
+            [data]="lineChartData" 
+            [options]="lineChartOptions" 
+            [type]="'line'">
+          </canvas>
+        </div>
+      </div>
+
+      <!-- Recent Invoices Table -->
+      <div class="dash-card">
+        <div class="dash-card-header">
+          <h2 class="dash-card-title">Ventas Recientes</h2>
+          <a routerLink="/invoices" class="dash-card-link">Ver todas</a>
+        </div>
+        <div class="dash-table-wrap">
+          @if (recentInvoices.length) {
+            <table class="dash-table">
+              <thead>
+                <tr>
+                  <th>Factura</th>
+                  <th>Cliente</th>
+                  <th>Monto</th>
+                  <th>Estado</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (inv of recentInvoices; track inv.id) {
+                  <tr>
+                    <td class="font-mono text-gray-500">#{{ inv.id }}</td>
+                    <td class="font-medium text-gray-900">{{ inv.customerName || 'Consumidor Final' }}</td>
+                    <td class="font-bold text-gray-900">{{ formatCurrency(inv.total) }}</td>
+                    <td>
+                      <span class="status-badge" [class.success]="inv.status === 'completed'" [class.danger]="inv.status !== 'completed'">
+                        {{ inv.status === 'completed' ? 'Completada' : 'Anulada' }}
+                      </span>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          } @else {
+            <div class="empty-box">
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#d1d5db" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+              <p>No hay ventas recientes</p>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT COLUMN -->
+    <div class="dash-col-right">
+      
+      <!-- Top Products Table -->
+      <div class="dash-card">
+        <div class="dash-card-header">
+          <h2 class="dash-card-title">Más Vendidos</h2>
+        </div>
+        <div class="dash-list">
+          @if (topProducts.length) {
+            @for (p of topProducts.slice(0, 5); track p.productId; let i = $index) {
+              <div class="dash-list-item">
+                <div class="item-rank">{{ i + 1 }}</div>
+                <div class="item-info">
+                  <span class="item-name">{{ p.productName }}</span>
+                  <span class="item-meta">{{ p.totalSold }} unidades vendidas</span>
+                </div>
+                <div class="item-value">{{ formatCurrency(p.totalRevenue) }}</div>
+              </div>
+            }
+          } @else {
+            <div class="empty-box">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#d1d5db" stroke-width="1.5"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline><polyline points="17 6 23 6 23 12"></polyline></svg>
+              <p>No hay datos suficientes</p>
+            </div>
+          }
+        </div>
+      </div>
+
+      <!-- Low Stock Alerts -->
+      <div class="dash-card">
+        <div class="dash-card-header">
+          <h2 class="dash-card-title">Stock Bajo</h2>
+          <a routerLink="/products" class="dash-card-link">Reabastecer</a>
+        </div>
+        <div class="dash-list">
+          @if (lowStock.length) {
+            @for (p of lowStock.slice(0, 5); track p.id) {
+              <div class="dash-list-item">
+                <div class="item-alert-icon">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+                </div>
+                <div class="item-info">
+                  <span class="item-name">{{ p.name }}</span>
+                  <span class="item-meta">Min: {{ p.minStock }}</span>
+                </div>
+                <div class="item-stock" [class.danger]="p.stock <= 0">
+                  {{ p.stock }} en stock
+                </div>
+              </div>
+            }
+          } @else {
+            <div class="empty-box">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="1.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              <p>El inventario está perfecto</p>
+            </div>
+          }
+        </div>
+      </div>
+
+    </div>
+  </div>
+}

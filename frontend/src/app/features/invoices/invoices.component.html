@@ -1,0 +1,242 @@
+<!-- PAGE HEADER -->
+<div class="pos-page-header">
+  <div>
+    <h1 class="pos-title">Punto de Venta (POS)</h1>
+    <p class="pos-subtitle">Despacha productos y registra ventas de forma rápida.</p>
+  </div>
+</div>
+
+<!-- TWO-COLUMN LAYOUT -->
+<div class="pos-grid">
+
+  <!-- ══ LEFT: Search panel ══ -->
+  <div class="pos-left">
+
+    <!-- Barcode scanner input — blue border -->
+    <div class="scanner-wrap">
+      <svg class="scanner-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <rect x="4" y="4" width="3" height="16"/><rect x="9"  y="4" width="1.5" height="16"/>
+        <rect x="13" y="4" width="2.5" height="16"/><rect x="18" y="4" width="1.5" height="16"/>
+      </svg>
+      <input
+        class="scanner-input"
+        placeholder="Escanea el código de barras aquí..."
+        [(ngModel)]="barcode"
+        (keyup.enter)="onBarcodeEnter()"
+        autocomplete="off"
+      />
+    </div>
+
+    <!-- Name search -->
+    <div class="name-search-wrap">
+      <svg class="search-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+      </svg>
+      <input
+        class="name-search-input"
+        placeholder="Buscar por nombre..."
+        [(ngModel)]="searchTerm"
+        (input)="onSearch()"
+        autocomplete="off"
+      />
+    </div>
+
+    <!-- Results section -->
+    <p class="results-label">Resultados de Búsqueda</p>
+    <div class="results-box">
+      @if (searchResults.length > 0) {
+        @for (p of searchResults; track p.id) {
+          <div class="result-row" (click)="addToCart(p)" [class.no-stock]="p.stock <= 0">
+            <div class="result-left">
+              <span class="result-name">{{ p.name }}</span>
+              <span class="result-meta">{{ p.barcode || p.sku || '—' }} · T: {{ p.size || '—' }} · C: {{ p.color || '—' }}</span>
+            </div>
+            <div class="result-right">
+              <span class="result-price">{{ formatCurrency(p.salePrice) }}</span>
+              <span class="result-stock" [class.ok]="p.stock > 5" [class.low]="p.stock > 0 && p.stock <= 5" [class.zero]="p.stock <= 0">
+                {{ p.stock <= 0 ? 'Sin stock' : p.stock }}
+              </span>
+            </div>
+          </div>
+        }
+      } @else {
+        <div class="results-empty">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#d1d5db" stroke-width="1.5">
+            <rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/>
+          </svg>
+          <span>Busca un producto o escanea un código para comenzar.</span>
+        </div>
+      }
+    </div>
+  </div>
+
+  <!-- ══ RIGHT: Cart panel ══ -->
+  <div class="pos-right">
+    <div class="cart-card">
+
+      <!-- Cart header -->
+      <div class="cart-head">
+        <strong class="cart-title">Carrito de Compra</strong>
+        <span class="cart-count">{{ totalArticulos }} Artículos</span>
+      </div>
+
+      <!-- Cart items -->
+      <div class="cart-items">
+        @if (cartItems.length === 0) {
+          <div class="cart-empty">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#d1d5db" stroke-width="1.5">
+              <path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/>
+              <line x1="3" y1="6" x2="21" y2="6"/>
+              <path d="M16 10a4 4 0 01-8 0"/>
+            </svg>
+            <span>El carrito está vacío.</span>
+          </div>
+        } @else {
+          @for (item of cartItems; track item.product.id) {
+            <div class="cart-item-row">
+              <div class="ci-info">
+                <span class="ci-name">{{ item.product.name }}</span>
+                <span class="ci-price">{{ formatCurrency(item.product.salePrice) }} × {{ item.qty }}</span>
+                @if (stockErrors[item.product.id]) {
+                  <span class="ci-stock-err">⚠ {{ stockErrors[item.product.id] }}</span>
+                }
+              </div>
+              <div class="ci-controls">
+                <button class="qty-b" (click)="decreaseQty(item)">−</button>
+                <span class="qty-n">{{ item.qty }}</span>
+                <button class="qty-b" (click)="increaseQty(item)">+</button>
+                <button class="qi-rm" (click)="removeFromCart(item)">✕</button>
+              </div>
+            </div>
+          }
+        }
+      </div>
+
+      <!-- Summary -->
+      <div class="cart-summary">
+        <div class="summary-row">
+          <span class="sr-label">Subtotal</span>
+          <span class="sr-val">{{ formatCurrency(subtotal) }}</span>
+        </div>
+
+        <div class="summary-divider"></div>
+
+        <div class="summary-row total-row">
+          <strong>Total a Pagar</strong>
+          <strong class="total-val">{{ formatCurrency(subtotal) }}</strong>
+        </div>
+
+        <!-- Payment row -->
+        <div class="payment-row">
+          <div class="pay-group">
+            <label class="pay-label">Método de Pago</label>
+            <select class="pay-select" [(ngModel)]="paymentMethod" (ngModelChange)="amountReceived = null">
+              <option value="cash">Efectivo</option>
+              <option value="card">Tarjeta Débito/Crédito</option>
+              <option value="transfer">Transferencia Bancaria</option>
+            </select>
+          </div>
+          <div class="pay-group">
+            <label class="pay-label">Monto Recibido</label>
+            <input type="number" class="pay-input" [(ngModel)]="amountReceived" placeholder="0.00"
+              [disabled]="paymentMethod !== 'cash'" />
+          </div>
+        </div>
+
+        <div class="cambio-row">
+          <span class="cambio-label">Cambio (Vuelto):</span>
+          <strong class="cambio-val">{{ formatCurrency(cambio) }}</strong>
+        </div>
+
+        <!-- Validation hint -->
+        @if (confirmTooltip) {
+          <div class="confirm-hint">⚠ {{ confirmTooltip }}</div>
+        }
+
+        <!-- Error message -->
+        @if (errorMsg) {
+          <div class="confirm-hint error-hint">{{ errorMsg }}</div>
+        }
+
+        <!-- Confirm button -->
+        <button class="btn-confirm" [disabled]="!canConfirm || saving" (click)="confirmSale()">
+          @if (saving) {
+            <span class="btn-spinner"></span> Procesando...
+          } @else {
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            </svg>
+            Confirmar Venta
+          }
+        </button>
+
+        <!-- Clear cart -->
+        <button class="btn-clear" (click)="clearCart()">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="3 6 5 6 21 6"/>
+            <path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/>
+          </svg>
+          Vaciar Carrito
+        </button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ══ INVOICE MODAL ══ -->
+@if (showInvoice && lastInvoice) {
+  <div class="invoice-backdrop" (click)="closeInvoice()">
+    <div class="invoice-modal" (click)="$event.stopPropagation()">
+
+      <div class="invoice-modal-head">
+        <h2>✅ Venta Registrada</h2>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <button class="btn-print" (click)="printInvoice()">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="6 9 6 2 18 2 18 9"/>
+              <path d="M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2"/>
+              <rect x="6" y="14" width="12" height="8"/>
+            </svg>
+            Imprimir Factura
+          </button>
+          <button class="invoice-close" (click)="closeInvoice()">✕</button>
+        </div>
+      </div>
+
+      <div id="invoice-print-area" class="invoice-body">
+        <div class="store-name">RenuevoSport</div>
+        <div class="store-sub">Sistema de Gestión Integral</div>
+        <hr class="divider"/>
+        <div class="inv-row"><span class="inv-label">Fecha:</span><span>{{ formatDate(lastInvoice.date) }}</span></div>
+        @if (lastInvoice.id) {
+          <div class="inv-row"><span class="inv-label">Factura N°:</span><span>#{{ lastInvoice.id }}</span></div>
+        }
+        <div class="inv-row"><span class="inv-label">Método de pago:</span><span>{{ lastInvoice.paymentMethod }}</span></div>
+        <hr class="divider"/>
+        <div class="inv-items-header">
+          <span>Producto</span><span>Cant.</span><span>Total</span>
+        </div>
+        @for (item of lastInvoice.items; track item.name) {
+          <div class="inv-item-row">
+            <span class="inv-item-name">{{ item.name }}</span>
+            <span class="inv-item-qty">x{{ item.qty }}</span>
+            <span class="inv-item-total">{{ formatCurrency(item.subtotal) }}</span>
+          </div>
+          <div class="inv-item-unit">{{ formatCurrency(item.price) }} c/u</div>
+        }
+        <hr class="divider"/>
+        <div class="inv-total-row">
+          <span>TOTAL</span><span>{{ formatCurrency(lastInvoice.subtotal) }}</span>
+        </div>
+        @if (lastInvoice.amountReceived) {
+          <div class="inv-row mt"><span class="inv-label">Recibido:</span><span>{{ formatCurrency(lastInvoice.amountReceived) }}</span></div>
+          <div class="inv-row"><span class="inv-label">Cambio:</span><span>{{ formatCurrency(lastInvoice.cambio) }}</span></div>
+        }
+        <hr class="divider"/>
+        <div class="inv-thank-you">¡Gracias por su compra!</div>
+      </div>
+
+    </div>
+  </div>
+}

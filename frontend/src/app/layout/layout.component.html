@@ -1,0 +1,52 @@
+<div class="app-shell" [class.collapsed]="sidebarCollapsed">
+
+  <!-- ══ DARK SIDEBAR ══ -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>
+        </svg>
+      </div>
+      <span class="logo-name">Renuevo</span>
+    </div>
+
+    <nav class="sidebar-nav">
+      @for (item of menuItems; track item.path) {
+        <a [routerLink]="item.path"
+           routerLinkActive="active"
+           class="nav-item">
+          <i class="nav-item-icon {{item.icon}}" style="font-size: 22px;"></i>
+          <span class="nav-item-label">{{ item.label }}</span>
+        </a>
+      }
+    </nav>
+  </aside>
+
+  <!-- ══ MAIN ══ -->
+  <div class="main-area">
+
+    <!-- Topbar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="topbar-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
+            <rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/>
+          </svg>
+        </div>
+        <span class="topbar-title">{{ pageTitle }}</span>
+      </div>
+      <div class="topbar-right">
+        <span class="topbar-username">{{ authService.currentUser?.name }} {{ authService.currentUser?.lastName }}</span>
+        <div class="user-avatar">{{ (authService.currentUser?.name || 'A')[0].toUpperCase() }}</div>
+      </div>
+    </header>
+
+    <!-- Page content -->
+    <main class="page-content">
+      <router-outlet (activate)="onRouteActivate($event)" />
+    </main>
+
+  </div>
+</div>

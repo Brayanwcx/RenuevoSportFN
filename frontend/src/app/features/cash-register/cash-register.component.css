@@ -1,0 +1,49 @@
+.three-cols { grid-template-columns: repeat(3, 1fr); }
+
+.cash-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.5fr;
+  gap: 20px;
+}
+
+.card-head-row {
+  display: flex; align-items: center; justify-content: space-between;
+}
+.card-divider {
+  border: none; border-top: 1px solid var(--border);
+  margin: 14px 0;
+}
+.mt-16 { margin-top: 16px; }
+.mt-4  { margin-top: 4px; }
+.text-sm { font-size: 12.5px; }
+.text-success { color: var(--success); }
+.text-danger  { color: var(--danger); }
+.stat-amount.negative { color: var(--danger); }
+
+/* Radio pills */
+.radio-pills { display: flex; gap: 10px; }
+.radio-pill { display: flex; align-items: center; cursor: pointer; }
+.radio-pill input[type=radio] { display: none; }
+.pill-label {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 5px 14px; border-radius: 99px;
+  border: 1px solid var(--border);
+  font-size: 13px; font-weight: 600;
+  cursor: pointer; transition: var(--transition);
+  color: var(--text-secondary);
+}
+.radio-pill input[type=radio]:checked + .ingreso-label {
+  background: var(--success-bg); color: var(--success-text);
+  border-color: transparent;
+}
+.radio-pill input[type=radio]:checked + .egreso-label {
+  background: var(--danger-bg); color: var(--danger-text);
+  border-color: transparent;
+}
+
+.btn-block { width: 100%; }
+
+@media (max-width: 900px) {
+  .cash-grid { grid-template-columns: 1fr; }
+  .three-cols { grid-template-columns: 1fr; }
+}

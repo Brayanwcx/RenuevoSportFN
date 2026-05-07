@@ -1,0 +1,116 @@
+<!-- PAGE HEADER -->
+<div class="rpt-header">
+  <h1 class="rpt-title">Reportes de Ventas</h1>
+  <p class="rpt-subtitle">Analiza el rendimiento del negocio durante un periodo específico.</p>
+</div>
+
+<!-- FILTER CARD -->
+<div class="filter-card">
+  <div class="filter-fields">
+    <div class="date-group">
+      <label class="date-label">Fecha Desde</label>
+      <input type="date" class="date-input" [(ngModel)]="dateFrom" />
+    </div>
+    <div class="date-group">
+      <label class="date-label">Fecha Hasta</label>
+      <input type="date" class="date-input" [(ngModel)]="dateTo" />
+    </div>
+  </div>
+  <div class="filter-actions">
+    <button class="btn-filter" (click)="filter()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3" />
+      </svg>
+      Filtrar Ventas
+    </button>
+    <button class="btn-clear" (click)="clear()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <polyline points="23 4 23 10 17 10" />
+        <polyline points="1 20 1 14 7 14" />
+        <path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15" />
+      </svg>
+      Limpiar
+    </button>
+  </div>
+</div>
+
+<!-- STAT CARDS -->
+<div class="stats-row">
+  <!-- Ventas Totales -->
+  <div class="stat-card">
+    <div class="stat-icon violet">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="2">
+        <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" />
+        <polyline points="14 2 14 8 20 8" />
+        <line x1="16" y1="13" x2="8" y2="13" />
+        <line x1="16" y1="17" x2="8" y2="17" />
+        <polyline points="10 9 9 9 8 9" />
+      </svg>
+    </div>
+    <div class="stat-body">
+      <span class="stat-label">Ventas Totales Realizadas</span>
+      <span class="stat-value">{{ totalSales }}</span>
+    </div>
+  </div>
+
+  <!-- Ganancia Total -->
+  <div class="stat-card">
+    <div class="stat-icon green">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2">
+        <circle cx="12" cy="12" r="10" />
+        <line x1="12" y1="8" x2="12" y2="16" />
+        <line x1="8" y1="12" x2="16" y2="12" />
+      </svg>
+    </div>
+    <div class="stat-body">
+      <span class="stat-label">Ganancia Total del Periodo</span>
+      <span class="stat-value">{{ formatCurrency(totalRevenue) }}</span>
+    </div>
+  </div>
+</div>
+
+<!-- DETAIL TABLE -->
+<div class="detail-card">
+  <h2 class="detail-title">Detalle de Ventas</h2>
+
+  @if (loading) {
+  <div class="sk" style="height:120px;margin-top:16px;"></div>
+  } @else {
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Fecha y Hora</th>
+        <th>Método de Pago</th>
+        <th>Artículos</th>
+        <th>Total Venta</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (s of sales; track s.id) {
+      <tr>
+        <td class="td-id">#{{ s.id }}</td>
+        <td class="td-date">{{ formatDate(s.createdAt) }}</td>
+        <td>
+          <span class="pay-badge">{{ s.paymentMethod || 'CASH' }}</span>
+        </td>
+        <td class="td-center">{{ totalArticulos(s) }}</td>
+        <td class="td-total">{{ formatCurrency(s.total) }}</td>
+      </tr>
+      } @empty {
+      <tr>
+        <td colspan="5" class="empty-cell">
+          <div class="empty-box">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#d1d5db" stroke-width="1.5">
+              <circle cx="12" cy="12" r="10" />
+              <polyline points="12 6 12 12 16 14" />
+            </svg>
+            <span>No se encontraron ventas en el periodo seleccionado.</span>
+          </div>
+        </td>
+      </tr>
+      }
+    </tbody>
+  </table>
+  }
+</div>

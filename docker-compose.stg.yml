@@ -1,9 +1,9 @@
 services:
   api:
-    build: .
+    build: ./backend
     container_name: renuevosport_api_stg
     env_file:
-      - .stg.env
+      - ./backend/.stg.env
     ports:
       - "3001:3000"
     depends_on:

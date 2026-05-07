@@ -1,0 +1,125 @@
+<div class="page-header">
+  <div>
+    <h1>Flujo de Caja</h1>
+    <p>Controla los ingresos y egresos de dinero en la caja.</p>
+  </div>
+</div>
+
+<!-- Stat cards -->
+<div class="stats-row three-cols">
+  <div class="stat-card">
+    <div class="stat-icon-wrap" style="background:#ede9fe;">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
+    </div>
+    <div class="stat-body">
+      <div class="stat-label">Balance Actual</div>
+      <div class="stat-amount" [class.negative]="balance < 0">{{ formatCurrency(balance) }}</div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon-wrap" style="background:#d1fae5;">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+    </div>
+    <div class="stat-body">
+      <div class="stat-label">Ingresos</div>
+      <div class="stat-amount">{{ formatCurrency(totalIngresos) }}</div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon-wrap" style="background:#fef3c7;">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2"><polyline points="23 18 13.5 8.5 8.5 13.5 1 6"/><polyline points="17 18 23 18 23 12"/></svg>
+    </div>
+    <div class="stat-body">
+      <div class="stat-label">Egresos</div>
+      <div class="stat-amount">{{ formatCurrency(totalEgresos) }}</div>
+    </div>
+  </div>
+</div>
+
+<!-- Two columns -->
+<div class="cash-grid">
+
+  <!-- Left: form -->
+  <div class="card">
+    <h2 class="card-title">Registrar Movimiento</h2>
+    <hr class="card-divider" />
+
+    <div class="form-group mt-16">
+      <label class="form-label">Tipo de Movimiento</label>
+      <div class="radio-pills">
+        <label class="radio-pill">
+          <input type="radio" [(ngModel)]="movType" value="income" />
+          <span class="pill-label ingreso-label">＋ Ingreso</span>
+        </label>
+        <label class="radio-pill">
+          <input type="radio" [(ngModel)]="movType" value="expense" />
+          <span class="pill-label egreso-label">－ Egreso</span>
+        </label>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Monto ($) <span class="required">*</span></label>
+      <input type="number" class="form-control" [(ngModel)]="movAmount" placeholder="0.00" />
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Descripción / Motivo <span class="required">*</span></label>
+      <textarea class="form-control" [(ngModel)]="movDescription"
+        placeholder="Ej. Pago a proveedor, Apertura de caja..."></textarea>
+    </div>
+
+    <button class="btn btn-primary btn-block" (click)="saveMovement()">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/></svg>
+      Guardar Movimiento
+    </button>
+  </div>
+
+  <!-- Right: history -->
+  <div class="card">
+    <div class="card-head-row">
+      <h2 class="card-title">Historial de Caja</h2>
+      <span class="total-label">{{ movements.length }} Registros</span>
+    </div>
+    <hr class="card-divider" />
+
+    @if (loading) {
+      <div class="skeleton mt-16" style="height:200px"></div>
+    } @else if (movements.length === 0) {
+      <div class="empty-state">
+        <div class="empty-icon">💳</div>
+        <h3>Sin movimientos</h3>
+        <p>Los registros de caja aparecerán aquí</p>
+      </div>
+    } @else {
+      <table class="mt-4">
+        <thead>
+          <tr>
+            <th>Fecha y Hora</th>
+            <th>Descripción</th>
+            <th>Tipo</th>
+            <th>Monto</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (m of movements; track m.id) {
+            <tr>
+              <td class="text-muted text-sm">{{ formatDate(m.date || m.createdAt) }}</td>
+              <td>{{ m.description }}</td>
+              <td>
+                <span [class]="m.type === 'income' ? 'badge badge-success' : 'badge badge-danger'">
+                  {{ m.type === 'income' ? '↑ Ingreso' : '↓ Egreso' }}
+                </span>
+              </td>
+              <td>
+                <strong [class]="m.type === 'income' ? 'text-success' : 'text-danger'">
+                  {{ m.type === 'income' ? '+' : '-' }}{{ formatCurrency(m.amount) }}
+                </strong>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  </div>
+</div>

@@ -1,11 +1,11 @@
 services:
   api:
     build:
-      context: .
+      context: ./backend
       target: production
     container_name: renuevosport_api_prod
     env_file:
-      - .prod.env
+      - ./backend/.prod.env
     depends_on:
       postgres:
         condition: service_healthy
