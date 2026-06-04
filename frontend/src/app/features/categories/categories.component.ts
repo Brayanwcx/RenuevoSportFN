@@ -9,38 +9,77 @@ import { ApiService } from '../../core/services/api.service';
   imports: [CommonModule, FormsModule],
   template: `
     <div class="page-header">
-      <div><h1>Categorías</h1><p>Gestión de categorías de productos</p></div>
-      <button class="btn btn-primary" (click)="openCreate()">+ Nueva</button>
+      <div>
+        <h1>Categorías</h1>
+        <p>Gestión de categorías de productos</p>
+      </div>
+      <button class="btn btn-primary" (click)="openCreate()">+ Nueva Categoría</button>
     </div>
-    <div class="table-container">
-      <table>
-        <thead><tr><th>Nombre</th><th>Descripción</th><th>Estado</th><th>Acciones</th></tr></thead>
-        <tbody>
-          @for (c of items; track c.id) {
+
+    <div class="card" style="padding: 0; overflow: hidden;">
+      <div class="table-responsive">
+        <table class="table">
+          <thead>
             <tr>
-              <td><strong>{{ c.name }}</strong></td>
-              <td>{{ c.description || '—' }}</td>
-              <td><span [class]="c.isActive ? 'badge badge-success' : 'badge badge-danger'">{{ c.isActive ? 'Activa' : 'Inactiva' }}</span></td>
-              <td>
-                <button class="btn btn-sm btn-outline" (click)="openEdit(c)">✏️</button>
-                <button class="btn btn-sm btn-danger" (click)="delete(c.id)" style="margin-left:4px">🗑️</button>
-              </td>
+              <th>Nombre</th>
+              <th>Descripción</th>
+              <th>Estado</th>
+              <th class="text-right">Acciones</th>
             </tr>
-          } @empty {
-            <tr><td colspan="4" style="text-align:center;color:var(--text-muted);padding:32px">No hay categorías</td></tr>
-          }
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            @for (c of items; track c.id) {
+              <tr>
+                <td>
+                  <strong class="font-bold">{{ c.name }}</strong>
+                </td>
+                <td class="text-muted">{{ c.description || '—' }}</td>
+                <td>
+                  <span [class]="c.isActive ? 'badge badge-success' : 'badge badge-danger'">
+                    {{ c.isActive ? 'Activa' : 'Inactiva' }}
+                  </span>
+                </td>
+                <td class="text-right">
+                  <button class="btn btn-sm btn-outline mr-2" (click)="openEdit(c)">Editar</button>
+                  <button class="btn btn-sm btn-danger" (click)="delete(c.id)">Eliminar</button>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="4">
+                  <div class="empty-state">
+                    <div class="empty-icon">📁</div>
+                    <h3>No hay categorías</h3>
+                    <p>Aún no has registrado ninguna categoría.</p>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
     </div>
+
     @if (showModal) {
       <div class="modal-backdrop" (click)="showModal=false">
-        <div class="modal-content" (click)="$event.stopPropagation()">
-          <div class="modal-header"><h2>{{ editMode ? 'Editar' : 'Nueva' }} Categoría</h2><button class="modal-close" (click)="showModal=false">✕</button></div>
-          <div class="form-group"><label>Nombre</label><input class="form-control" [(ngModel)]="selected.name" /></div>
-          <div class="form-group"><label>Descripción</label><input class="form-control" [(ngModel)]="selected.description" /></div>
-          <div class="modal-footer">
+        <div class="modal-panel" (click)="$event.stopPropagation()">
+          <div class="modal-head">
+            <h2>{{ editMode ? 'Editar' : 'Nueva' }} Categoría</h2>
+            <button class="modal-x" (click)="showModal=false">✕</button>
+          </div>
+          <div class="modal-body">
+            <div class="form-group">
+              <label class="form-label">Nombre <span class="required">*</span></label>
+              <input class="form-control" [(ngModel)]="selected.name" placeholder="Ej. Accesorios" />
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="form-label">Descripción</label>
+              <input class="form-control" [(ngModel)]="selected.description" placeholder="Descripción de la categoría" />
+            </div>
+          </div>
+          <div class="modal-foot">
             <button class="btn btn-outline" (click)="showModal=false">Cancelar</button>
-            <button class="btn btn-primary" (click)="save()">{{ editMode ? 'Actualizar' : 'Crear' }}</button>
+            <button class="btn btn-primary" (click)="save()">{{ editMode ? 'Actualizar' : 'Guardar' }}</button>
           </div>
         </div>
       </div>
