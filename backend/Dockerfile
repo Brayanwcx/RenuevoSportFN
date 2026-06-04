@@ -1,23 +1,28 @@
-# ---------- Base ----------
-FROM node:20-alpine AS base
+FROM node:18-alpine AS build
 WORKDIR /app
-COPY package*.json ./
-RUN npm ci
 
-# ---------- Build ----------
-FROM base AS build
+# Copia los archivos de configuración de paquetes
+COPY package*.json ./
+
+# Instala las dependencias
+RUN npm install
+
+# Copia el código fuente
 COPY . .
+
+# Construye la aplicación NestJS
 RUN npm run build
 
-# ---------- Production Image ----------
-FROM node:20-alpine AS production
+# Etapa de producción
+FROM node:18-alpine
 WORKDIR /app
 
-COPY package*.json ./
-RUN npm ci --omit=dev && npm install ts-node tsconfig-paths
-
+# Copia los archivos necesarios desde la etapa de construcción
 COPY --from=build /app/dist ./dist
+COPY --from=build /app/node_modules ./node_modules
+COPY package*.json ./
 
 EXPOSE 3000
 
-CMD ["sh", "-c", "npm run migration:run && node dist/main.js"]
+# Inicia la aplicación en producción
+CMD ["npm", "run", "start:prod"]

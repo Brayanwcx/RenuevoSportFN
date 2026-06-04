@@ -9,7 +9,9 @@ Sistema de inventario, facturación, caja registradora y control de accesos desa
 
 ---
 
-## 🛠️ Instalación Completa (Backend + Frontend)
+## 🛠️ Instalación Rápida (Todo Dockerizado)
+
+Al clonar en una nueva PC, puedes instalar y correr **todo** (Base de datos, Backend y Frontend) con un solo comando gracias al archivo unificado de Docker Compose, sin necesidad de instalar Node localmente.
 
 ### 1. Clonar el repositorio
 ```bash
@@ -17,55 +19,18 @@ git clone https://github.com/Brayanwcx/RenuevoSportFN.git
 cd RenuevoSportFN
 ```
 
----
-
-### 2. Configurar y levantar el Backend (NestJS)
-
+### 2. Levantar Todo (Magia de Docker)
 ```bash
-cd backend
-npm install
+# Construye y levanta toda la pila en segundo plano
+docker-compose up --build -d
 ```
+Esto creará e iniciará 4 servicios:
+1. **Frontend Angular** (disponible en http://localhost:80)
+2. **Backend NestJS** (disponible en interna para Nginx, o en http://localhost:3000)
+3. **Base de Datos PostgreSQL** (Puerto 5432)
+4. **PgAdmin** (Dashboard SQL en http://localhost:5050)
 
-**Configurar Variables de Entorno:**
-El archivo `.env` no se incluye en git por seguridad. Debes crearlo manualmente:
-- Copia el archivo `.env.example` y renómbralo a `.env`
-- *(Las credenciales del example ya están listas para desarrollo)*
-
-**Levantar la Base de Datos con Docker:**
-```bash
-# Desde la raíz del proyecto (carpeta RenuevoSportFN)
-docker compose up -d
-```
-> Crea un contenedor de **PostgreSQL** (puerto 5432) y **pgAdmin** (puerto 5050).
-
-**Iniciar el servidor NestJS:**
-```bash
-# Dentro de /backend
-npm run start:dev
-```
-
-**Generar datos iniciales (Seed):**
-Abre **otra terminal** dentro de `/backend` y ejecuta:
-```bash
-npm run seed:admin
-```
-> Crea los módulos del sistema, roles y el usuario administrador por defecto.
-
----
-
-### 3. Configurar y levantar el Frontend (Angular)
-
-Abre una **nueva terminal** y entra a la carpeta del frontend:
-
-```bash
-cd frontend
-npm install
-npm start
-```
-
-> Esto levanta el servidor Angular en **`http://localhost:4200`** con el proxy configurado hacia la API.
-
----
+*(Nota: si es la primera vez que se crea y el NestJS está configurado con TypeORM `synchronize: true`, las tablas se generarán solas. Si necesitas los roles iniciales deberás usar el comando `docker exec -it renuevo-backend npm run seed:admin`)*
 
 ## 🔑 Acceso Inicial
 

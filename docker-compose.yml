@@ -1,3 +1,5 @@
+version: '3.8'
+
 services:
   postgres:
     image: postgres:17
@@ -28,6 +30,42 @@ services:
       - "5050:80"
     networks:
       - dev_net
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: renuevo-backend
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=prod
+      - POSTGRES_DB=renuevosport_db
+      - POSTGRES_USER=root
+      - POSTGRES_PASSWORD=123456
+      - POSTGRES_PORT=5432
+      - POSTGRES_HOST=postgres
+      - JWT_SECRET=renuevosport_secret_key_2026
+      - JWT_EXPIRES_IN=86400
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - dev_net
+    restart: always
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: renuevo-frontend
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+    networks:
+      - dev_net
+    restart: always
 
 volumes:
   postgres_dev_data:
